@@ -313,7 +313,7 @@ onMounted(async () => {
     eventsFiltered.value = nonClientEventsResponse
 
   } catch (error) {
-    toast.error('error loading data:', error)
+    toast.error(error.message)
   }
 })
 
@@ -340,17 +340,18 @@ function goToEventDetails(id) {
 async function removeClientFromEvent(clientId, eventId) {
   // remove client ID from the "attendees" array for that event
   try {
+    // B1: backend responds with { message } (e.g. "Not registered")
     const response = await deregisterAttendee(eventId, clientId)
-    toast.success(response)
+    toast.success(response?.message ?? response)
   } catch (error) {
-    toast.error(error)
+    toast.error(error.message)
   }
   // update events for which client is registered, and events for which client is not registered
   try {
     clientEvents.value = await getClientEvents(route.params.id)
     eventsFiltered.value = await getNonClientEvents(route.params.id)
   } catch (error) {
-    toast.error(error)
+    toast.error(error.message)
   }
 }
 
@@ -359,27 +360,23 @@ async function addClientToEvent() {
   try {
     const clientId = client.value._id
     const events = eventsSelected.value.map((event) => event._id)
-    const promises = []
 
-    for (const eventId of events) {
-      promises.push(registerAttendee(eventId, clientId))
-    }
-
-    Promise.all(promises)
-      .then(async () => {
-        try {
-          clientEvents.value = await getClientEvents(route.params.id)
-          eventsFiltered.value = await getNonClientEvents(route.params.id)
-          eventsSelected.value = []
-        } catch (error) {
-          toast.error(error)
-        }
-      })
-      .catch((error) => {
-        toast.error(error)
-      })
+    // await the registrations so failures reach the catch below
+    const responses = await Promise.all(
+      events.map((eventId) => registerAttendee(eventId, clientId))
+    )
+    // B1: each response is { message } ("Client added to event" / "Already registered")
+    responses.forEach((response) => toast.success(response?.message ?? response))
   } catch (error) {
-    toast.error(error)
+    toast.error(error.message)
+  }
+  // refresh registered / not-registered lists either way
+  try {
+    clientEvents.value = await getClientEvents(route.params.id)
+    eventsFiltered.value = await getNonClientEvents(route.params.id)
+    eventsSelected.value = []
+  } catch (error) {
+    toast.error(error.message)
   }
 }
 
@@ -398,7 +395,7 @@ async function submitUpdateClient() {
     router.push('/findclient')
     toast.success(response)
   } catch (error) {
-    toast.error(error)
+    toast.error(error.message)
   }
 }
 

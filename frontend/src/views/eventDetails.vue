@@ -269,7 +269,7 @@ onMounted(async () => {
     // this.inactiveServices = servicesResponse.filter(item => item.status === "Inactive")
 
   } catch (error) {
-    toast.error('error loading data', error)
+    toast.error(error.message)
   }
 })
 
@@ -293,7 +293,7 @@ async function submitEventUpdate() {
     toast.success(response)
     router.push('/findevents')
   } catch (error) {
-    toast.error('error updating event', error)
+    toast.error(error.message)
   }
 }
 

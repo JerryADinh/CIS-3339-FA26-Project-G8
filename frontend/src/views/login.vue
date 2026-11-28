@@ -4,7 +4,7 @@
     <!--Header-->
     <h1 class="font-bold text-4xl text-red-700 tracking-widest text-center mt-10">Welcome</h1>
       <!--Form-->
-      <form @submit.prevent="store.login(username, password)" novalidate="true">
+      <form @submit.prevent="store.login(username, password, route.query.redirect)" novalidate="true">
         <div class="flex justify-center mt-10">
           <label>
             <span class="text-gray-700">Username</span>
@@ -35,7 +35,11 @@
 
 <script setup>
 import { ref } from 'vue';
+import { useRoute } from 'vue-router';
 import { useLoggedInUserStore } from '../store/loggedInUser';
+
+// F4: read ?redirect= set by the router guard so login returns the user there
+const route = useRoute();
 
 // Migration: ref() replaces the input state previously declared in data().
 const username = ref('');

@@ -88,7 +88,7 @@ export const useLoggedInUserStore = defineStore({
     },
 
     // Log in using the backend API
-    async login(username, password) {
+    async login(username, password, redirect) {
       try {
         await loginUser(username, password);
 
@@ -97,7 +97,15 @@ export const useLoggedInUserStore = defineStore({
         if (!restored) {
           throw new Error("Invalid or expired session token.");
         }
-        this.$router.push("/");
+        // Return to the page the guard sent us from; only allow in-app paths
+        // (must start with a single "/") so ?redirect= can't send users off-site.
+        const target =
+          typeof redirect === "string" &&
+          redirect.startsWith("/") &&
+          !redirect.startsWith("//")
+            ? redirect
+            : "/";
+        this.$router.push(target);
         toast.success("Login Successful!");
       } catch (error) {
         toast.error(error.message);

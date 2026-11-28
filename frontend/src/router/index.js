@@ -54,7 +54,7 @@ const routes = [
     path: '/eventdetails/:id',
     name: 'eventdetails',
     meta: { requiresAuth: true },
-    component: () => import('../views/eventdetails.vue')
+    component: () => import('../views/eventDetails.vue')
   },
   {
     path: '/serviceform',
@@ -87,6 +87,12 @@ const router = createRouter({
 // protecting routes based on authentication and role
 router.beforeEach((to) => {
   const store = useLoggedInUserStore();
+
+  // re-validate the stored token on protected navigation: if it expired
+  // while the app was open, restoreSession() clears the token and Pinia state.
+  if (to.meta.requiresAuth && store.isLoggedIn) {
+    store.restoreSession();
+  }
 
   // checking whether the user is authenticated.
   if (to.meta.requiresAuth && !store.isLoggedIn) {
