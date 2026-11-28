@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 // Middleware for authorization (Task S1)
-const { requireAuth, requireRole, withOrg } = require("../auth/authMiddleWare");
+const { requireAuth, requireRole, withOrg, stripProtectedFields } = require("../auth/authMiddleWare");
 
 // importing data model schemas
 const { events, clients } = require("../models/models");
@@ -135,7 +135,8 @@ router.post("/", requireAuth, requireRole('editor'), async (req, res, next) => {
 router.put("/update/:id", requireAuth, requireRole('editor'), async (req, res, next) => {
   try {
     const filter = withOrg({ _id: req.params.id }, req, 'events');
-    const data = await events.findOneAndUpdate(filter, req.body);
+    // S1: body can't change _id/org; attendees only change via register/deregister (B1)
+    const data = await events.findOneAndUpdate(filter, stripProtectedFields(req.body, ['attendees']), { runValidators: true });
     if (!data) return res.status(404).json({ error: "Event not found" });
     res.status(200).send("Event updated successfully");
   } catch (error) {

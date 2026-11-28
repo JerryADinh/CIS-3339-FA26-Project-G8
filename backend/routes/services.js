@@ -3,7 +3,7 @@ const express = require('express');
 const router = express.Router();
 
 // Middleware for authorization (Task S1)
-const { requireAuth, requireRole, withOrg } = require('../auth/authMiddleWare');
+const { requireAuth, requireRole, withOrg, stripProtectedFields } = require('../auth/authMiddleWare');
 
 // import services schema
 const { services, events } = require('../models/models');
@@ -70,7 +70,8 @@ router.post('/', requireAuth, requireRole('editor'), async (req, res, next) => {
 router.put('/update/:id', requireAuth, requireRole('editor'), async (req, res, next) => {
   try {
     const filter = withOrg({ _id: req.params.id }, req, 'services');
-    const data = await services.findOneAndUpdate(filter, req.body);
+    // S1: never let the body change _id or org
+    const data = await services.findOneAndUpdate(filter, stripProtectedFields(req.body), { runValidators: true });
     if (!data) return res.status(404).json({ error: "Service not found." });
     res.status(201).send('Service updated successfully');
   } catch (error) {

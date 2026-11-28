@@ -263,7 +263,16 @@ onMounted(async () => {
 
     eventResponse.date = new Date(eventResponse.date).toISOString().substring(0, 10)
 
-    event.value = eventResponse
+    // Merge with the defaults above: Mongoose omits empty nested objects, so an
+    // event saved without an address has no `address` key at all. Without this,
+    // `event.address.line1` in the template throws and the page renders blank.
+    event.value = {
+      ...event.value,
+      ...eventResponse,
+      address: { ...event.value.address, ...(eventResponse.address || {}) },
+      attendees: eventResponse.attendees || [],
+      services: eventResponse.services || []
+    }
     clients.value = clientsResponse
     services.value = servicesResponse
     // this.inactiveServices = servicesResponse.filter(item => item.status === "Inactive")
