@@ -3,7 +3,7 @@ const express = require('express');
 const router = express.Router();
 
 // Middleware for authorization (Task S1)
-const { requireAuth, requireRole, withOrg } = require('../auth/authMiddleWare');
+const { requireAuth, requireRole, withOrg, stripProtectedFields } = require('../auth/authMiddleWare');
 
 // importing data model schemas
 const { clients, events } = require('../models/models');
@@ -69,7 +69,8 @@ router.get('/search', requireAuth, async (req, res, next) => {
 router.get('/byzip', requireAuth, async (req, res, next) => {
   try {
     const data = await clients.aggregate([
-      { $match: { orgs: req.user.orgId, "address.zip": { $exists: true,$ne: "" } } },
+      // S1: org filter comes from withOrg (which casts orgId to an ObjectId for aggregate)
+      { $match: withOrg({ "address.zip": { $exists: true, $ne: "" } }, req, 'clients') },
       { $group: { _id: "$address.zip", count: { $sum: 1 } } }
     ]);
     res.json(data);
@@ -94,7 +95,8 @@ router.post('/', requireAuth, requireRole('editor'), async (req, res, next) => {
 router.put("/update/:id", requireAuth, requireRole('editor'), async (req, res, next) => {
   try {
     const filter = withOrg({ _id: req.params.id }, req, 'clients');
-    const data = await clients.findOneAndUpdate(filter, req.body, { new: true });
+    // S1: never let the body change _id or orgs (that would move the client to another org)
+    const data = await clients.findOneAndUpdate(filter, stripProtectedFields(req.body), { new: true, runValidators: true });
     if (!data) return res.status(404).json({ error: "Client not found." });
     res.status(201).send("Client updated successfully");
   } catch (error) {
@@ -117,7 +119,7 @@ router.delete("/:id", requireAuth, requireRole('editor'), async (req, res, next)
       return res.status(400).json({ error: "Client is signed up for events and can't be deleted." });
     }
 
-    await clients.findByIdAndDelete(req.params.id);
+    await clients.findOneAndDelete(filter);
     res.status(200).send("Client deleted successfully");
   } catch (error) {
     next(error);

@@ -193,6 +193,16 @@ const serviceDataSchema = new Schema(
   }
 );
 
+// Task D1: indexes the implementation depends on (created by `npm run db:init`).
+// Login looks a user up by username within an org, so that pair must be unique.
+userDataSchema.index({ username: 1, org: 1 }, { unique: true });
+// Every client/event/service query is scoped by org (withOrg helper, Task S1).
+clientDataSchema.index({ orgs: 1 });
+eventDataSchema.index({ org: 1, date: -1 });
+// Registration checks and "events for this client" look up by attendee.
+eventDataSchema.index({ attendees: 1 });
+serviceDataSchema.index({ org: 1, name: 1 });
+
 // create models from mongoose schemas
 const clients = mongoose.model('clients', clientDataSchema);
 const users = mongoose.model('users', userDataSchema);

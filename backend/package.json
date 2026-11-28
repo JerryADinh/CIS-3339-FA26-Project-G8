@@ -22,6 +22,7 @@
     "eslint": "^8.47.0",
     "eslint-config-prettier": "^9.0.0",
     "eslint-plugin-prettier": "^5.0.0",
+    "nodemon": "^3.1.14",
     "prettier": "^3.0.2"
   },
   "eslintConfig": {
@@ -51,6 +52,6 @@
     ]
   },
   "allowScripts": {
-    "bcrypt@5.1.1": true
+    "bcrypt@6.0.0": true
   }
 }

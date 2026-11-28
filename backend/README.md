@@ -8,44 +8,59 @@ Install all dependencies.
 
     npm install
 
-### Before startup
-You need to setup a MongoDB database (can be local or remote).
+### Environment variables
 
-Make sure you have a collection named 'org' in your database that contains at least one organization with the orgid listed in your environment variable (see below).
+The backend reads its configuration from `backend/.env`. This file is **not** committed to git; it is provided separately with the project submission. Place it in the `backend/` folder before running anything.
 
-An example document inside the org collection in the DB could look like:
-```
-{
-    "_id" : ObjectId("64e0380b3cc28d087655693b"),
-    "name" : "Community Center"
-}
-```
+| Variable | Purpose |
+| --- | --- |
+| `MONGO_URL` | MongoDB connection string |
+| `PORT` | Port the API listens on (e.g. `3000`) |
+| `ORG_ID` | ObjectId of the organization this backend instance serves |
+| `JWT_SECRET` | Secret used to sign and verify login tokens |
+| `CORS_ORIGIN` | The one frontend origin allowed to call the API (`http://localhost:5173` for local use) |
+| `SEED_VIEWER_USERNAME` / `SEED_VIEWER_PASSWORD` | Demo viewer account created by `db:init` (`user` / `user`) |
+| `SEED_EDITOR_USERNAME` / `SEED_EDITOR_PASSWORD` | Demo editor account created by `db:init` (`admin` / `admin`) |
 
-The database also needs to contain users with hashed passwords and their role. We provide a sample script to create hashed passwords. Please read more about hased password with bcrypt https://heynode.com/blog/2020-04/salt-and-hash-passwords-bcrypt/. There should be at least one user with the viewer role and one with the editor role.
+### Initialize the database
 
-An example document inside the 'users' collection in the DB could look like:
-```
-{
-    "_id" : ObjectId("64e03e5e3cc28d0886756963"),
-    "username" : "marry",
-    "role" : "editor",
-    "password" : "$2b$10$Vt4jS2ORVImiuyhvAbS1DO8tnEUB0buUUadpFVoho6TfJXzKbRi8a",
-    "org" : ObjectId("64e0380b3cc28d087655693b")
-}
-```
+Run once against an empty (or existing) database:
 
-Setup a .env file with the following variables: MONGO_URL, PORT, ORG_ID and JWT_SECRET
+    npm run db:init
 
-    MONGO_URL= that is the Mongo URL connection string
-    PORT= e.g.3000
-    ORG_ID = that is the orgid
-    JWT_SECRET=this can be a randomly generated string. It is used to verify JWT tokens
+The script:
+
+1. Checks that every required variable is set and that `ORG_ID` is a valid ObjectId. It prints the configuration it will use (the database password is masked) and exits with code `1` if anything is wrong.
+2. Creates the organization whose `_id` is `ORG_ID`.
+3. Creates the demo accounts, with passwords hashed using bcrypt (no plaintext passwords are ever stored):
+
+   | Role | Username | Password |
+   | --- | --- | --- |
+   | Viewer | `user` | `user` |
+   | Editor | `admin` | `admin` |
+
+4. Creates the indexes defined in `models/models.js`, including a unique index on `users` (`username` + `org`).
+5. Creates the sample data from `seedData.js`: 17 services, 17 clients, and 17 events, with 30 event registrations.
+6. Prints a summary of what was created and what already existed.
+
+It is safe to run again: records are matched by name (services, events), email (clients), or username (users) within the organization, and only missing ones are created. Existing data is never changed or deleted, so registrations made in the app are kept.
+
+#### Resetting to a clean slate
+
+    npm run db:init -- --reset
+
+**This deletes data.** With `--reset`, the script first deletes every user, client, event, and service that belongs to `ORG_ID`, then seeds everything again. Data belonging to other organizations in the same database is not touched. Without the flag, nothing is ever deleted.
 
 ### Compiles and hot-reloads for development
 
-To start up the backend for devlopment run:
+To start up the backend for development run:
 
     npm start
+
+Check that it is running and connected to MongoDB:
+
+    curl http://localhost:3000/health
+    # {"status":"ok","db":"connected"}
 
 ## Postman Documentation
 
