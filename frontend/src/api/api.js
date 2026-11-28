@@ -4,6 +4,15 @@ import axios from "axios";
 import { useLoggedInUserStore } from "../store/loggedInUser";
 import router from "../router";
 
+// Task D2: VITE_ROOT_API is baked in at build time (from frontend/.env or the
+// host's environment). Without it, requests would silently go to the frontend's
+// own origin, so say so clearly in the console.
+if (!import.meta.env.VITE_ROOT_API) {
+  console.error(
+    "VITE_ROOT_API is not set. Add it to frontend/.env (e.g. VITE_ROOT_API=http://localhost:3000) and rebuild."
+  );
+}
+
 // Create HTTP client with the base URL, and specify that the data sent in the request body is JSON
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_ROOT_API,
