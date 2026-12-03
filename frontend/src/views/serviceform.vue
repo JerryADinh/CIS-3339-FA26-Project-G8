@@ -1,6 +1,6 @@
 <!-- This viewt allows for the creation of a new service -->
 <template>
-    <main>
+    <main class="pb-16">
         <!--Header-->
         <h1 class="font-bold text-4xl text-red-700 tracking-widest text-center mt-10">
             Create Service
@@ -42,22 +42,33 @@
                     <div></div>
                     <!-- form field: update service description -->
                     <div class="flex flex-col">
-                        <label class="block">
-                        <span class="text-gray-700">Service Status</span>
-                        <span style="color: #ff0000">*</span>
-                        <div class="mt-1">
+                        <fieldset>
+                            <legend class="text-gray-700">
+                                Service Status <span style="color: #ff0000">*</span>
+                            </legend>
+                            <div class="mt-1 flex items-center">
                             <label class="inline-flex items-center">
-                                <input type="radio" class="form-radio" value="Active"
-                                    v-model="service.status">
+                                <input
+                                    v-model="service.status"
+                                    type="radio"
+                                    name="serviceStatus"
+                                    class="form-radio"
+                                    value="Active"
+                                >
                                 <span class="ml-2">Active</span>
                             </label>
                             <label class="inline-flex items-center ml-6">
-                                <input type="radio" class="form-radio" value="Inactive"
-                                    v-model="service.status">
+                                <input
+                                    v-model="service.status"
+                                    type="radio"
+                                    name="serviceStatus"
+                                    class="form-radio"
+                                    value="Inactive"
+                                >
                                 <span class="ml-2">Inactive</span>
                             </label>
-                        </div>
-                    </label>
+                            </div>
+                        </fieldset>
                     </div>
                 </div>
 

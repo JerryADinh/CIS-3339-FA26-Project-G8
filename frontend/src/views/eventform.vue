@@ -1,6 +1,6 @@
 <!-- This view allows for the creation of a new event -->
 <template>
-  <main>
+  <main class="pb-16">
     <div>
       <!--Header-->
       <h1 class="font-bold text-4xl text-red-700 tracking-widest text-center mt-10">

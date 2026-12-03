@@ -2,7 +2,7 @@
 
 <template>
   <main class="flex flex-row">
-    <div id="_container" class="min-h-screen">
+    <div id="_container" class="w-64 shrink-0 min-h-screen">
       <header class="w-full">
         <section class="text-center">
           <img class="m-auto" src="@/assets/DanPersona.svg" />
@@ -17,17 +17,19 @@
                 Dashboard
               </router-link>
             </li>
+            <!--Logout link - shown directly below Dashboard when logged in-->
+            <li v-if="user.isLoggedIn">
+              <button class="cursor-pointer text-left" type="button" @click="user.logout">
+                <span style="position: relative; top: 6px" class="material-icons">logout</span>
+                Logout
+              </button>
+            </li>
             <!--Login link - Link only shows is user is logged out-->
             <li v-if="!user.isLoggedIn">
               <router-link to="/login">
                 <span style="position:relative; top: 6px" class="material-icons">login</span>
                 Login
               </router-link>
-            </li>
-            <!--Logout link - Link only shows is user is logged in-->
-            <li v-if="user.isLoggedIn" @click.prevent="user.logout" style="cursor: pointer;">
-              <span style="position:relative; top: 6px" class="material-icons">logout</span>
-              Logout
             </li>
             <!--Client Intake Form link - only shows if user is an editor-->
             <li v-if="user.role === 'editor'">
@@ -51,7 +53,7 @@
               </router-link>
             </li>
             <!--Find Client link - only shows if user is logged in-->
-            <li v-if="user.isLoggedIn">
+            <li v-if="user.isLoggedIn" class="mt-6">
               <router-link to="/findclient">
                 <span style="position: relative; top: 6px" class="material-icons">search</span>
                 Find Client
@@ -123,5 +125,15 @@ loadOrgName()
   background-color: #c8102e;
   color: white;
   padding: 18px;
+}
+
+#_container header {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 36px);
+}
+
+#_container nav {
+  flex: 1;
 }
 </style>

@@ -1,113 +1,86 @@
 <!-- This is the home view - which shows a dashboard -->
 <template>
-  <main>
-    <div>
-      <h1 class="font-bold text-4xl text-red-700 tracking-widest text-center mt-10">
-        Dashboard
-      </h1>
-      <br />
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-10">
-        <div class="ml-10"></div>
-        <div class="flex flex-col col-span-2">
-          <h1 class="font-bold text-4xl text-red-700 tracking-widest text-center mt-10">
-              Events Attendance
-          </h1>
-          
-<!-- Loading state -->
-<div v-if="loading" class="flex justify-center mt-10 text-gray-500">
-  Loading attendance data...
-</div>
+  <main class="px-4 pb-8">
+    <h1 class="font-bold text-4xl text-red-700 tracking-widest text-center mt-10 mb-8">
+      Dashboard
+    </h1>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <section class="min-w-0">
+        <h2 class="font-bold text-3xl text-red-700 tracking-widest text-center mb-5">
+          Events Attendance
+        </h2>
 
-<!-- Error state -->
-<div v-else-if="error" class="mt-10 text-center text-red-700" role="alert">
-  {{ error.message }}
-</div>
-
-<!-- Empty state -->
-<div v-else-if="recentEvents.length === 0" class="flex justify-center mt-10">
-  No events found.
-</div>
-
-<!-- Success state: show table and chart -->
-<template v-else>
-  <table class="min-w-full shadow-md rounded">
-    <thead class="bg-gray-50 text-xl">
-      <tr>
-        <th class="p-4 text-left">Event Name</th>
-        <th class="p-4 text-left">Event Date</th>
-        <th class="p-4 text-left">Number of Attendees</th>
-      </tr>
-    </thead>
-
-    <tbody class="divide-y divide-gray-300">
-      <tr
-        v-for="event in recentEvents"
-        :key="event._id"
-        @click="editEvent(event._id)"
-        class="cursor-pointer"
-      >
-        <td class="p-2 text-left">{{ event.name }}</td>
-        <td class="p-2 text-left">{{ formatDate(event.date) }}</td>
-        <td class="p-2 text-left">{{ event.attendees.length }}</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <AttendanceChart
-    :label="labels"
-    :chart-data="chartData"
-  />
-</template>
-
+        <div v-if="loading" class="flex justify-center py-10 text-gray-500">
+          Loading attendance data...
         </div>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-10">
-        <div class="ml-10"></div>
-        <div class="flex flex-col col-span-2">
-          <h1 class="font-bold text-4xl text-red-700 tracking-widest text-center mt-10">
-              Clients by Zip Code
-          </h1>
-               
-<!-- Loading state -->
-<div v-if="zipLoading" class="flex justify-center mt-10 text-gray-500">
-  Loading ZIP code data...
-</div>
-
-<!-- Error state -->
-<div v-else-if="zipError" class="mt-10 text-center text-red-700" role="alert">
-  {{ zipError.message }}
-</div>
-
-<!-- Empty state -->
-<div v-else-if="zips.length === 0" class="flex justify-center mt-10">
-  No clients found.
-</div>
-
-<!-- Success state: show table and chart -->
-<template v-else>
-  <table class="min-w-full shadow-md rounded">
-    <thead class="bg-gray-50 text-xl">
-      <tr>
-        <th class="p-4 text-left">Zip Number</th>
-        <th class="p-4 text-left">Client Count</th>
-      </tr>
-    </thead>
-
-    <tbody class="divide-y divide-gray-300">
-      <tr v-for="zip in zips" :key="zip._id">
-        <td class="p-2 text-left">{{ zip._id }}</td>
-        <td class="p-2 text-left">{{ zip.count }}</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <ZipChart
-    :label="zipLabels"
-    :chart-data="zipChartData"
-  />
-</template>
+        <div v-else-if="error" class="py-10 text-center text-red-700" role="alert">
+          {{ error.message }}
         </div>
-      </div>
+        <div v-else-if="recentEvents.length === 0" class="py-10 text-center">
+          No events found.
+        </div>
+        <template v-else>
+          <div class="mx-auto w-full max-w-2xl overflow-x-auto rounded-md border border-gray-300">
+            <table class="w-full">
+              <thead class="bg-gray-50 text-xl">
+                <tr>
+                  <th class="p-4 text-left">Event Name</th>
+                  <th class="p-4 text-left">Event Date</th>
+                  <th class="p-4 text-left">Number of Attendees</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-300">
+                <tr
+                  v-for="event in recentEvents"
+                  :key="event._id"
+                  class="cursor-pointer"
+                  @click="editEvent(event._id)"
+                >
+                  <td class="p-2 text-left">{{ event.name }}</td>
+                  <td class="p-2 text-left">{{ formatDate(event.date) }}</td>
+                  <td class="p-2 text-left">{{ event.attendees.length }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <AttendanceChart :label="labels" :chart-data="chartData" />
+        </template>
+      </section>
+
+      <section class="min-w-0">
+        <h2 class="font-bold text-3xl text-red-700 tracking-widest text-center mb-5">
+          Clients by Zip Code
+        </h2>
+
+        <div v-if="zipLoading" class="flex justify-center py-10 text-gray-500">
+          Loading ZIP code data...
+        </div>
+        <div v-else-if="zipError" class="py-10 text-center text-red-700" role="alert">
+          {{ zipError.message }}
+        </div>
+        <div v-else-if="zips.length === 0" class="py-10 text-center">
+          No clients found.
+        </div>
+        <template v-else>
+          <div class="mx-auto w-full max-w-2xl overflow-x-auto rounded-md border border-gray-300">
+            <table class="w-full">
+              <thead class="bg-gray-50 text-xl">
+                <tr>
+                  <th class="p-4 text-left">Zip Number</th>
+                  <th class="p-4 text-left">Client Count</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-300">
+                <tr v-for="zip in zips" :key="zip._id">
+                  <td class="p-2 text-left">{{ zip._id }}</td>
+                  <td class="p-2 text-left">{{ zip.count }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ZipChart :label="zipLabels" :chart-data="zipChartData" />
+        </template>
+      </section>
     </div>
   </main>
 </template>

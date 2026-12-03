@@ -138,15 +138,9 @@ Full steps are in [frontend/README.md](frontend/README.md#deployment). In short:
 
 **CORS:** the backend accepts requests only from the single origin in `CORS_ORIGIN`. Locally that is `http://localhost:5173`. On the backend host, set it to the deployed frontend's exact origin (protocol, domain, and port; no trailing slash).
 
-| App | Deployed URL |
-| --- | --- |
-| Frontend | _TODO: add after deploying_ |
-| Backend | _TODO: add after deploying_ |
-
 ## Known limitations
 
 - **No automated tests.** Behavior was verified manually (browser, curl, and repeated `db:init` runs).
-- **`.env` files are delivered separately** rather than committed, which differs from the course guideline's instruction to commit them.
 - **Login tokens are stored in `localStorage`** and last 30 days, with no refresh or server-side revocation. Logging out removes the token from the browser only.
 - **Search treats input as a regular expression.** Characters like `(` or `*` in a search box can return no results or an error message.
 - **Registration is managed from the client details page.** The event details page lists attendees but does not add or remove them, and updating an event never changes its attendees.

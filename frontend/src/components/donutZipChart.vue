@@ -1,5 +1,5 @@
 <template>
-  <div class="w-1/2">
+  <div class="mx-auto w-full max-w-md">
     <canvas class="p-10" ref="zipChart"></canvas>
   </div>
 </template>

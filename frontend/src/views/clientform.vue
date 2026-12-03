@@ -1,6 +1,6 @@
 <!-- This view allows a user to create client information. -->
 <template>
-  <main>
+  <main class="pb-16">
     <!--Header-->
     <h1 class="font-bold text-4xl text-red-700 tracking-widest text-center mt-10">
       Client Intake Form

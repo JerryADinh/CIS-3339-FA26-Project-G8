@@ -66,13 +66,6 @@ The frontend and backend are deployed separately. Deploy the backend first, sinc
 2. **Frontend**: deploy `frontend/` as a static site (e.g. Netlify: base directory `frontend`, build command `npm run build`, publish directory `frontend/dist`). Set `VITE_ROOT_API` to the deployed **backend** URL in the host's environment variables. A value set there is used at build time; a `frontend/.env` is not needed on the host.
 3. **Verify** the deployed site with the same three checks as above.
 
-Deployed URLs used for grading:
-
-| App | URL |
-| --- | --- |
-| Frontend | _TODO: add after deploying_ |
-| Backend | _TODO: add after deploying_ |
-
 ### Troubleshooting
 
 - **Login does nothing / "Unable to reach the server"**: check that the backend is running and that `VITE_ROOT_API` points at it. If the Network tab shows a CORS error, the backend's `CORS_ORIGIN` doesn't exactly match the frontend's origin (protocol, domain, and port must all match).
